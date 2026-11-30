@@ -7,6 +7,14 @@ import (
 	"github.com/google/uuid"
 )
 
+type CardStatus string
+
+const (
+	StatusActive   CardStatus = "active"
+	StatusSold     CardStatus = "sold"
+	StatusArchived CardStatus = "archived"
+)
+
 type Cars struct {
 	CarID     uuid.UUID       `json:"carId"`
 	Mark      string          `json:"mark"`
@@ -37,4 +45,5 @@ type CarInfo struct {
 	Price         *uint64         `json:"price"`
 	IsUserCar     *bool           `json:"isUserCar"`
 	IsFavorite    *bool           `json:"isFavorite"`
+	Status        CardStatus      `json:"cardStatus"`
 }
