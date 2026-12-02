@@ -7,6 +7,7 @@ import (
 
 	publicModels "github.com/ARM-auto-place/auto/pkg/models"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/rs/zerolog"
 )
 
@@ -21,6 +22,8 @@ type AutoStorage interface {
 	UpdateAutoInfo(ctx context.Context, userID uuid.UUID, carID uuid.UUID, params publicModels.UpdateCarInfo) error
 	GetListMyFavoriteCars(ctx context.Context, userID uuid.UUID) (cars []publicModels.Cars, err error)
 	GetListMyCars(ctx context.Context, userID uuid.UUID) (cars []publicModels.Cars, err error)
+	GetCarCards(ctx context.Context, t pgx.Tx) (cars []publicModels.CarInfo, err error)
+	UpdateStatus(ctx context.Context, carID uuid.UUID, status publicModels.CardStatus) error
 }
 type storage struct {
 	connectManager ConnectManager
@@ -58,4 +61,11 @@ func (s *storage) CreateAuto(ctx context.Context, userID uuid.UUID, params publi
 func (s *storage) UpdateAutoInfo(ctx context.Context, userID uuid.UUID, carID uuid.UUID, params publicModels.UpdateCarInfo) error {
 	conn := s.connectManager.GetMasterConn()
 	return updateAutoInfo(ctx, conn, userID, carID, params)
+}
+func (s *storage) GetCarCards(ctx context.Context, t pgx.Tx) (cars []publicModels.CarInfo, err error) {
+	return selectAllCarCards(ctx, t)
+}
+func (s *storage) UpdateStatus(ctx context.Context, carID uuid.UUID, status publicModels.CardStatus) error {
+	conn := s.connectManager.GetMasterConn()
+	return updateCardStatus(ctx, conn, carID, status)
 }

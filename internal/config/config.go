@@ -45,6 +45,12 @@ type SMTPConfig struct {
 }
 
 type Config struct {
+	GitSHA      string
+	Version     string
+	NodeName    string
+	BuildStamp  string
+	BuildNumber string
+
 	ServiceName string `env:"SERVICE_NAME" envDefault:"auth"`
 
 	LogLevel  string `env:"LOGGER_LEVEL" envDefault:"debug"`
@@ -63,10 +69,13 @@ type Config struct {
 	WriteTimeout         time.Duration `env:"WRITE_TIMEOUT" envDefault:"30s"`
 	ShutdownTimeout      time.Duration `env:"SHUTDOWN_TIMEOUT" envDefault:"10s"`
 	AccessAddr           string        `env:"ACCESS_ADDRES`
-
-	Postgres PostgresConfig
-	Redis    RedisConfig
-	SMTP     SMTPConfig
+	TickerInterval       string        `env:"TICKER_INTERVAL_MS" envDefault:"200ms"`
+	QueueMetricsInterval string        `env:"QUEUE_METRICS_INTERVAL" envDefault:"120s"`
+	WorkerCount          int           `env:"WORKER_COUNT" envDefault:"5"`
+	MaxTickRetries       int           `env:"MAX_TICK_RETRIES" envDefault:"1"`
+	Postgres             PostgresConfig
+	Redis                RedisConfig
+	SMTP                 SMTPConfig
 }
 
 var (
@@ -131,4 +140,35 @@ func Metrics() *metrics.Metrics {
 	})
 
 	return metricsValue
+}
+
+func getLinkedString(s *string) string {
+	if s != nil {
+		return *s
+	}
+	return "unset"
+}
+
+func ServiceName() string {
+	return getLinkedString(&internalConfig().ServiceName)
+}
+
+func NodeName() string {
+	return getLinkedString(&internalConfig().NodeName)
+}
+
+func Version() string {
+	return getLinkedString(&internalConfig().Version)
+}
+
+func GitSHA() string {
+	return getLinkedString(&internalConfig().GitSHA)
+}
+
+func BuildStamp() string {
+	return getLinkedString(&internalConfig().BuildStamp)
+}
+
+func BuildNumber() string {
+	return getLinkedString(&internalConfig().BuildNumber)
 }

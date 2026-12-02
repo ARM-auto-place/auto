@@ -33,6 +33,12 @@ var sqlUpdateAutoInfo string
 //go:embed sql/updateAutoPrice.sql
 var sqlUpdateAutoPrice string
 
+//go:embed sql/selectAllCarCards.sql
+var sqlselectAllCarCards string
+
+//go:embed sql/updateStatusAutoCard.sql
+var sqlupdateStatusAutoCard string
+
 func selectCars(ctx context.Context, conn *pgxpool.Pool) ([]publicModels.Cars, error) {
 	internalCtx, cancel := context.WithTimeout(ctx, defaultTimeout)
 	defer cancel()
@@ -123,7 +129,7 @@ func selectMyCars(ctx context.Context, conn *pgxpool.Pool, userID uuid.UUID) ([]
 	}
 	return res, nil
 }
-func selectCarInfo(ctx context.Context, conn *pgxpool.Pool,  carID uuid.UUID) (publicModels.CarInfo, error) {
+func selectCarInfo(ctx context.Context, conn *pgxpool.Pool, carID uuid.UUID) (publicModels.CarInfo, error) {
 	ctx, cancel := context.WithTimeout(ctx, defaultTimeout)
 	defer cancel()
 	var car publicModels.CarInfo
@@ -147,8 +153,8 @@ func selectCarInfo(ctx context.Context, conn *pgxpool.Pool,  carID uuid.UUID) (p
 		&car.VIN,
 		&car.Kilometre,
 		&car.Price,
-		&car.IsUserCar,
-		&car.IsFavorite,
+		&car.SellerID,
+		&car.Status,
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -169,7 +175,7 @@ func insertAutoCard(ctx context.Context, conn *pgxpool.Pool, userID uuid.UUID, p
 	defer func() {
 		_ = tx.Rollback(ctx)
 	}()
-		var carID uuid.UUID
+	var carID uuid.UUID
 	err = tx.QueryRow(
 		ctx,
 		sqlInsertAutoCard,
@@ -207,12 +213,11 @@ func updateAutoInfo(ctx context.Context, conn *pgxpool.Pool, userID uuid.UUID, c
 
 	tx, err := conn.Begin(ctx)
 	if err != nil {
-		return fmt.Errorf("begin car update: %w", err)
+		return fmt.Errorf("could not start transaction: %w", err)
 	}
 	defer func() {
 		_ = tx.Rollback(ctx)
 	}()
-
 	// Lock the owned car before changing it or creating its missing price row.
 	var ownedCarID uuid.UUID
 	err = tx.QueryRow(ctx, `
@@ -260,6 +265,78 @@ func updateAutoInfo(ctx context.Context, conn *pgxpool.Pool, userID uuid.UUID, c
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return fmt.Errorf("commit car update: %w", err)
+
+	}
+	return nil
+}
+func selectAllCarCards(ctx context.Context, t pgx.Tx) (cars []publicModels.CarInfo, err error) {
+	ctx, cancel := context.WithTimeout(ctx, defaultTimeout)
+	defer cancel()
+
+	rows, err := t.Query(ctx, sqlselectAllCarCards)
+	if err != nil {
+		return nil, fmt.Errorf("postgresql: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var car publicModels.CarInfo
+		err = rows.Scan(
+			&car.CarID,
+			&car.SellerID,
+			&car.Mark,
+			&car.Model,
+			&car.BuildYear,
+			&car.Power,
+			&car.TypePower,
+			&car.Owners,
+			&car.Condition,
+			&car.SteeringWheel,
+			&car.Color,
+			&car.Descriptions,
+			&car.CreatedAt,
+			&car.UpdatedAt,
+			&car.Release,
+			&car.Images,
+			&car.VIN,
+			&car.Kilometre,
+			&car.Price,
+			&car.SellerID,
+			&car.Status,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("postgresql: %w", err)
+		}
+		cars = append(cars, car)
+	}
+	if rows.Err() != nil {
+		return nil, fmt.Errorf("while processing results row: %w", rows.Err())
+	}
+
+	return cars, nil
+}
+func updateCardStatus(ctx context.Context, conn *pgxpool.Pool, carID uuid.UUID, status publicModels.CardStatus) error {
+	ctx, cancel := context.WithTimeout(ctx, defaultTimeout)
+	defer cancel()
+
+	tx, err := conn.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("could not start transaction: %w", err)
+	}
+	defer func() {
+		_ = tx.Rollback(ctx)
+	}()
+	_, err = tx.Exec(
+		ctx,
+		sqlupdateStatusAutoCard,
+		carID,
+		status,
+	)
+	if err != nil {
+		return fmt.Errorf("insert car: postgresql: %w", err)
+	}
+	if err = tx.Commit(ctx); err != nil {
+		return fmt.Errorf("commit car insert: %w", err)
 	}
 	return nil
 }

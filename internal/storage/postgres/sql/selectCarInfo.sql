@@ -1,6 +1,5 @@
 SELECT
     c.id,
-    COALESCE(uc.user_id, '00000000-0000-0000-0000-000000000000'::uuid),
     c.mark,
     c.model,
     c.build_year,
@@ -18,12 +17,8 @@ SELECT
     c.vin,
     c.kilometre,
     cp.price,
-    uc.user_id
-    EXISTS (
-        SELECT 1
-        FROM cars.favorite_cars AS fc
-        WHERE fc.car_id = c.id
-    )
+    uc.user_id,
+    c.card_status
 FROM cars.car AS c
 LEFT JOIN cars.user_cars AS uc ON uc.car_id = c.id
 LEFT JOIN cars.car_price AS cp ON cp.car_id = c.id
