@@ -58,4 +58,18 @@ type AutoApi interface {
 	// @tg summary=`создание обьявления`
 	// @tg desc=`создание обьявления`
 	CreateAuto(ctx context.Context, userID uuid.UUID, params publicModels.CarInfo) (carID uuid.UUID, err error)
+
+	// UpdateAutoInfo ...
+	// @tg http-method=PUT
+	// @tg http-path=/v1/car
+	// @tg http-headers=userID|X-User-Id
+	// @tg http-args=carID|carID
+	// @tg userID.tags=json:-|xml:-|form:-
+	// @tg carID.tags=json:-|xml:-|form:-
+	// @tg params.tags=json:params,omitempty
+	// @tg uuidPackage=github.com/google/uuid
+	// @tg http-response=github.com/ARM-auto-place/auto/internal/transport/custom-handels:UpdateAutoInfo
+	// @tg summary=`Частичное обновление объявления`
+	// @tg desc=`Обновляет переданные поля объявления. Пропущенные поля и null сохраняют текущие значения.`
+	UpdateAutoInfo(ctx context.Context, userID uuid.UUID, carID uuid.UUID, params publicModels.UpdateCarInfo) (err error)
 }

@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	publicModels "github.com/ARM-auto-place/auto/pkg/models"
@@ -11,10 +12,13 @@ import (
 
 var defaultTimeout = 5 * time.Second
 
+var ErrCarNotFound = errors.New("car not found")
+
 type AutoStorage interface {
 	GetCars(ctx context.Context) (cars []publicModels.Cars, err error)
 	GetCarInfo(ctx context.Context, carID uuid.UUID) (cars publicModels.CarInfo, err error)
 	CreateAuto(ctx context.Context, userID uuid.UUID, params publicModels.CarInfo) (carID uuid.UUID, err error)
+	UpdateAutoInfo(ctx context.Context, userID uuid.UUID, carID uuid.UUID, params publicModels.UpdateCarInfo) error
 	GetListMyFavoriteCars(ctx context.Context, userID uuid.UUID) (cars []publicModels.Cars, err error)
 	GetListMyCars(ctx context.Context, userID uuid.UUID) (cars []publicModels.Cars, err error)
 }
@@ -49,4 +53,9 @@ func (s *storage) GetCarInfo(ctx context.Context, carID uuid.UUID) (car publicMo
 func (s *storage) CreateAuto(ctx context.Context, userID uuid.UUID, params publicModels.CarInfo) (carID uuid.UUID, err error) {
 	conn := s.connectManager.GetMasterConn()
 	return insertAutoCard(ctx, conn, userID, params)
+}
+
+func (s *storage) UpdateAutoInfo(ctx context.Context, userID uuid.UUID, carID uuid.UUID, params publicModels.UpdateCarInfo) error {
+	conn := s.connectManager.GetMasterConn()
+	return updateAutoInfo(ctx, conn, userID, carID, params)
 }

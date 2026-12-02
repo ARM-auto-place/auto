@@ -10,10 +10,11 @@ import (
 )
 
 type serverAutoApi struct {
-	svc        externalapi.AutoApi
-	getCars    AutoApiGetCars
-	getCarInfo AutoApiGetCarInfo
-	createAuto AutoApiCreateAuto
+	svc            externalapi.AutoApi
+	getCars        AutoApiGetCars
+	getCarInfo     AutoApiGetCarInfo
+	createAuto     AutoApiCreateAuto
+	updateAutoInfo AutoApiUpdateAutoInfo
 }
 
 type MiddlewareSetAutoApi interface {
@@ -21,6 +22,7 @@ type MiddlewareSetAutoApi interface {
 	WrapGetCars(m MiddlewareAutoApiGetCars)
 	WrapGetCarInfo(m MiddlewareAutoApiGetCarInfo)
 	WrapCreateAuto(m MiddlewareAutoApiCreateAuto)
+	WrapUpdateAutoInfo(m MiddlewareAutoApiUpdateAutoInfo)
 
 	WithMetrics()
 	WithLog()
@@ -28,10 +30,11 @@ type MiddlewareSetAutoApi interface {
 
 func newServerAutoApi(svc externalapi.AutoApi) *serverAutoApi {
 	return &serverAutoApi{
-		createAuto: svc.CreateAuto,
-		getCarInfo: svc.GetCarInfo,
-		getCars:    svc.GetCars,
-		svc:        svc,
+		createAuto:     svc.CreateAuto,
+		getCarInfo:     svc.GetCarInfo,
+		getCars:        svc.GetCars,
+		svc:            svc,
+		updateAutoInfo: svc.UpdateAutoInfo,
 	}
 }
 
@@ -40,6 +43,7 @@ func (srv *serverAutoApi) Wrap(m MiddlewareAutoApi) {
 	srv.getCars = srv.svc.GetCars
 	srv.getCarInfo = srv.svc.GetCarInfo
 	srv.createAuto = srv.svc.CreateAuto
+	srv.updateAutoInfo = srv.svc.UpdateAutoInfo
 }
 
 func (srv *serverAutoApi) GetCars(ctx context.Context, userID uuid.UUID) (cars []publicModels.Cars, err error) {
@@ -54,6 +58,10 @@ func (srv *serverAutoApi) CreateAuto(ctx context.Context, userID uuid.UUID, para
 	return srv.createAuto(ctx, userID, params)
 }
 
+func (srv *serverAutoApi) UpdateAutoInfo(ctx context.Context, userID uuid.UUID, carID uuid.UUID, params publicModels.UpdateCarInfo) (err error) {
+	return srv.updateAutoInfo(ctx, userID, carID, params)
+}
+
 func (srv *serverAutoApi) WrapGetCars(m MiddlewareAutoApiGetCars) {
 	srv.getCars = m(srv.getCars)
 }
@@ -64,6 +72,10 @@ func (srv *serverAutoApi) WrapGetCarInfo(m MiddlewareAutoApiGetCarInfo) {
 
 func (srv *serverAutoApi) WrapCreateAuto(m MiddlewareAutoApiCreateAuto) {
 	srv.createAuto = m(srv.createAuto)
+}
+
+func (srv *serverAutoApi) WrapUpdateAutoInfo(m MiddlewareAutoApiUpdateAutoInfo) {
+	srv.updateAutoInfo = m(srv.updateAutoInfo)
 }
 
 func (srv *serverAutoApi) WithMetrics() {

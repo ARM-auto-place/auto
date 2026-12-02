@@ -86,3 +86,36 @@ func (http *httpAutoApi) serveCreateAuto(ctx *fiber.Ctx) (err error) {
 
 	return customhandels.CreateAuto(ctx, http.svc, request.UserID, request.Params)
 }
+func (http *httpAutoApi) updateAutoInfo(ctx context.Context, request requestAutoApiUpdateAutoInfo) (response responseAutoApiUpdateAutoInfo, err error) {
+
+	err = http.svc.UpdateAutoInfo(ctx, request.UserID, request.CarID, request.Params)
+	if err != nil {
+		if http.errorHandler != nil {
+			err = http.errorHandler(err)
+		}
+	}
+	return
+}
+func (http *httpAutoApi) serveUpdateAutoInfo(ctx *fiber.Ctx) (err error) {
+
+	var request requestAutoApiUpdateAutoInfo
+	if err = ctx.BodyParser(&request); err != nil {
+		ctx.Response().SetStatusCode(fiber.StatusBadRequest)
+		_, err = ctx.WriteString("request body could not be decoded: " + err.Error())
+		return
+	}
+
+	if _carID := ctx.Query("carID"); _carID != "" {
+		var carID uuid.UUID
+		carID, _ = uuid.Parse(_carID)
+		request.CarID = carID
+	}
+
+	if _userID := string(ctx.Request().Header.Peek("X-User-Id")); _userID != "" {
+		var userID uuid.UUID
+		userID, _ = uuid.Parse(_userID)
+		request.UserID = userID
+	}
+
+	return customhandels.UpdateAutoInfo(ctx, http.svc, request.UserID, request.CarID, request.Params)
+}

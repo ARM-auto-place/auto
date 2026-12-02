@@ -7,6 +7,7 @@ import (
 	customErrors "github.com/ARM-auto-place/auto/internal/errors"
 	"github.com/ARM-auto-place/auto/pkg/interfaces/externalapi"
 	publicModels "github.com/ARM-auto-place/auto/pkg/models"
+	publicErrors "github.com/ARM-auto-place/auto/pkg/models/errors"
 	"github.com/google/uuid"
 )
 
@@ -44,4 +45,12 @@ func (i *internalMiddleware) CreateAuto(ctx context.Context, userID uuid.UUID, p
 		return uuid.Nil, customErrors.AccessDeniedError()
 	}
 	return i.authAPI.CreateAuto(ctx, userID, params)
+}
+
+func (i *internalMiddleware) UpdateAutoInfo(ctx context.Context, userID uuid.UUID, carID uuid.UUID, params publicModels.UpdateCarInfo) error {
+	role, err := i.authService.GetRole(ctx, userID)
+	if err != nil || (role != "admin" && role != "owner") {
+		return publicErrors.AccessDeniedError()
+	}
+	return i.authAPI.UpdateAutoInfo(ctx, userID, carID, params)
 }

@@ -27,6 +27,12 @@ var sqlSelectCarInfo string
 //go:embed sql/insertAutoCard.sql
 var sqlInsertAutoCard string
 
+//go:embed sql/updateAutoInfo.sql
+var sqlUpdateAutoInfo string
+
+//go:embed sql/updateAutoPrice.sql
+var sqlUpdateAutoPrice string
+
 func selectCars(ctx context.Context, conn *pgxpool.Pool) ([]publicModels.Cars, error) {
 	internalCtx, cancel := context.WithTimeout(ctx, defaultTimeout)
 	defer cancel()
@@ -193,4 +199,67 @@ func insertAutoCard(ctx context.Context, conn *pgxpool.Pool, userID uuid.UUID, p
 		return uuid.Nil, fmt.Errorf("commit car insert: %w", err)
 	}
 	return carID, nil
+}
+
+func updateAutoInfo(ctx context.Context, conn *pgxpool.Pool, userID uuid.UUID, carID uuid.UUID, params publicModels.UpdateCarInfo) error {
+	ctx, cancel := context.WithTimeout(ctx, defaultTimeout)
+	defer cancel()
+
+	tx, err := conn.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("begin car update: %w", err)
+	}
+	defer func() {
+		_ = tx.Rollback(ctx)
+	}()
+
+	// Lock the owned car before changing it or creating its missing price row.
+	var ownedCarID uuid.UUID
+	err = tx.QueryRow(ctx, `
+		SELECT c.id
+		FROM cars.car AS c
+		WHERE c.id = $1 AND EXISTS (
+			SELECT 1 FROM cars.user_cars WHERE car_id = c.id AND user_id = $2
+		)
+		FOR UPDATE OF c
+	`, carID, userID).Scan(&ownedCarID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return ErrCarNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("lock car for update: %w", err)
+	}
+	if params == (publicModels.UpdateCarInfo{}) {
+		return nil
+	}
+
+	_, err = tx.Exec(ctx, sqlUpdateAutoInfo,
+		ownedCarID,
+		params.Mark,
+		params.Model,
+		params.BuildYear,
+		params.Power,
+		params.TypePower,
+		params.Owners,
+		params.Condition,
+		params.SteeringWheel,
+		params.Color,
+		params.Descriptions,
+		params.Release,
+		params.Images,
+		params.VIN,
+		params.Kilometre,
+	)
+	if err != nil {
+		return fmt.Errorf("update car: %w", err)
+	}
+	if params.Price != nil {
+		if _, err := tx.Exec(ctx, sqlUpdateAutoPrice, ownedCarID, params.Price); err != nil {
+			return fmt.Errorf("update car price: %w", err)
+		}
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return fmt.Errorf("commit car update: %w", err)
+	}
+	return nil
 }

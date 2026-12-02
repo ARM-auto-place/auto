@@ -46,4 +46,5 @@ func (http *httpAutoApi) SetRoutes(route *fiber.App) {
 	route.Get("/api/auto/v1/cars", http.serveGetCars)
 	route.Get("/api/auto/v1/car/info", http.serveGetCarInfo)
 	route.Post("/api/auto/v1/car", http.serveCreateAuto)
+	route.Put("/api/auto/v1/car", http.serveUpdateAutoInfo)
 }
