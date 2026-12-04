@@ -88,3 +88,27 @@ func (m loggerAutoApi) CreateAuto(ctx context.Context, userID uuid.UUID, params 
 	}(time.Now())
 	return m.next.CreateAuto(ctx, userID, params)
 }
+
+func (m loggerAutoApi) UpdateAutoInfo(ctx context.Context, userID uuid.UUID, carID uuid.UUID, params publicModels.UpdateCarInfo) (err error) {
+	logger := log.Ctx(ctx).With().Str("service", "AutoApi").Str("method", "updateAutoInfo").Logger()
+	defer func(_begin time.Time) {
+		logHandle := func(ev *zerolog.Event) {
+			fields := map[string]interface{}{
+				"method": "autoApi.updateAutoInfo",
+				"request": viewer.Sprintf("%+v", requestAutoApiUpdateAutoInfo{
+					CarID:  carID,
+					Params: params,
+					UserID: userID,
+				}),
+				"response": viewer.Sprintf("%+v", responseAutoApiUpdateAutoInfo{}),
+			}
+			ev.Fields(fields).Str("took", time.Since(_begin).String())
+		}
+		if err != nil {
+			logger.Error().Err(err).Func(logHandle).Msg("call updateAutoInfo")
+			return
+		}
+		logger.Info().Func(logHandle).Msg("call updateAutoInfo")
+	}(time.Now())
+	return m.next.UpdateAutoInfo(ctx, userID, carID, params)
+}

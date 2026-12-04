@@ -2,10 +2,12 @@ package service
 
 import (
 	"context"
+	"errors"
 
 	"github.com/ARM-auto-place/auto/internal/storage/postgres"
 	"github.com/ARM-auto-place/auto/pkg/interfaces/externalapi"
 	publicModels "github.com/ARM-auto-place/auto/pkg/models"
+	publicErrors "github.com/ARM-auto-place/auto/pkg/models/errors"
 
 	"github.com/google/uuid"
 	"github.com/rs/zerolog"
@@ -51,4 +53,13 @@ func (a *authAPIService) CreateAuto(ctx context.Context, userID uuid.UUID, param
 		return uuid.Nil, err
 	}
 	return carID, nil
+}
+
+func (a *authAPIService) UpdateAutoInfo(ctx context.Context, userID uuid.UUID, carID uuid.UUID, params publicModels.UpdateCarInfo) error {
+	a.logger.Info().Msg("call update auto card")
+	err := a.storage.UpdateAutoInfo(ctx, userID, carID, params)
+	if errors.Is(err, postgres.ErrCarNotFound) {
+		return publicErrors.NotFound()
+	}
+	return err
 }

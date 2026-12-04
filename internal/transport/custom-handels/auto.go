@@ -3,6 +3,7 @@ package custom_handlers
 import (
 	interfaces "github.com/ARM-auto-place/auto/pkg/interfaces/externalapi"
 	publicModels "github.com/ARM-auto-place/auto/pkg/models"
+	publicErrors "github.com/ARM-auto-place/auto/pkg/models/errors"
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 )
@@ -30,5 +31,17 @@ func CreateAuto(ctx *fiber.Ctx, svc interfaces.AutoApi, userID uuid.UUID, params
 		"params": params,
 	}, func() (interface{}, error) {
 		return svc.CreateAuto(ctx.UserContext(), userID, params)
+	})
+}
+
+func UpdateAutoInfo(ctx *fiber.Ctx, svc interfaces.AutoApi, userID uuid.UUID, carID uuid.UUID, params publicModels.UpdateCarInfo) error {
+	return HandelResponse(ctx, "put", "/v1/car", "UpdateAutoInfo", authAPIServiceName, map[string]interface{}{
+		"userID": userID,
+		"carID":  carID,
+	}, func() (interface{}, error) {
+		if userID == uuid.Nil || carID == uuid.Nil {
+			return nil, publicErrors.BadRequestError()
+		}
+		return nil, svc.UpdateAutoInfo(ctx.UserContext(), userID, carID, params)
 	})
 }

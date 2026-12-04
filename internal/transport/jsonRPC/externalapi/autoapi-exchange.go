@@ -31,3 +31,12 @@ type requestAutoApiCreateAuto struct {
 type responseAutoApiCreateAuto struct {
 	CarID uuid.UUID `json:"carID,omitempty"`
 }
+
+type requestAutoApiUpdateAutoInfo struct {
+	UserID uuid.UUID                  `form:"-" json:"-" xml:"-"`
+	CarID  uuid.UUID                  `form:"-" json:"-" xml:"-"`
+	Params publicModels.UpdateCarInfo `json:"params,omitempty"`
+}
+
+// Formal exchange type, please do not delete.
+type responseAutoApiUpdateAutoInfo struct{}

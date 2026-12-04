@@ -12,9 +12,11 @@ import (
 type AutoApiGetCars func(ctx context.Context, userID uuid.UUID) (cars []publicModels.Cars, err error)
 type AutoApiGetCarInfo func(ctx context.Context, userID uuid.UUID, carID uuid.UUID) (cars publicModels.CarInfo, err error)
 type AutoApiCreateAuto func(ctx context.Context, userID uuid.UUID, params publicModels.CarInfo) (carID uuid.UUID, err error)
+type AutoApiUpdateAutoInfo func(ctx context.Context, userID uuid.UUID, carID uuid.UUID, params publicModels.UpdateCarInfo) (err error)
 
 type MiddlewareAutoApi func(next externalapi.AutoApi) externalapi.AutoApi
 
 type MiddlewareAutoApiGetCars func(next AutoApiGetCars) AutoApiGetCars
 type MiddlewareAutoApiGetCarInfo func(next AutoApiGetCarInfo) AutoApiGetCarInfo
 type MiddlewareAutoApiCreateAuto func(next AutoApiCreateAuto) AutoApiCreateAuto
+type MiddlewareAutoApiUpdateAutoInfo func(next AutoApiUpdateAutoInfo) AutoApiUpdateAutoInfo

@@ -46,6 +46,52 @@ paths:
                     description: Too Many Requests
                 "500":
                     description: Internal Server Error
+        put:
+            tags:
+                - AutoApi
+            summary: Частичное обновление объявления
+            description: Обновляет переданные поля объявления. Пропущенные поля и null сохраняют текущие значения.
+            parameters:
+                - in: header
+                  name: X-User-Id
+                  required: true
+                  schema:
+                    type: string
+                    format: uuid
+                - in: query
+                  name: carID
+                  required: true
+                  schema:
+                    type: string
+                    format: uuid
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/requestAutoApiUpdateAutoInfo'
+            responses:
+                "200":
+                    description: Successful operation
+                "400":
+                    description: Bad Request
+                "401":
+                    description: Unauthorized
+                "402":
+                    description: Payment Required
+                "403":
+                    description: Forbidden
+                "404":
+                    description: Not Found
+                "405":
+                    description: Method Not Allowed
+                "409":
+                    description: Conflict
+                "422":
+                    description: Unprocessable Entity
+                "429":
+                    description: Too Many Requests
+                "500":
+                    description: Internal Server Error
     /api/auto/v1/car/info:
         get:
             tags:
@@ -246,6 +292,72 @@ components:
                 price:
                     type: number
                     format: uint64
+        models.UpdateCarInfo:
+            type: object
+            properties:
+                buildYear:
+                    type: integer
+                    format: int32
+                color:
+                    oneOf:
+                        - type: string
+                        - nullable: true
+                condition:
+                    oneOf:
+                        - type: string
+                        - nullable: true
+                descriptions:
+                    oneOf:
+                        - type: string
+                        - nullable: true
+                images:
+                    oneOf:
+                        - type: object
+                        - nullable: true
+                kilometre:
+                    oneOf:
+                        - type: number
+                          format: uint64
+                        - nullable: true
+                mark:
+                    oneOf:
+                        - type: string
+                        - nullable: true
+                model:
+                    oneOf:
+                        - type: string
+                        - nullable: true
+                owners:
+                    oneOf:
+                        - type: number
+                          format: int32
+                        - nullable: true
+                power:
+                    oneOf:
+                        - type: number
+                          format: int32
+                        - nullable: true
+                price:
+                    oneOf:
+                        - type: number
+                          format: uint64
+                        - nullable: true
+                release:
+                    oneOf:
+                        - type: boolean
+                        - nullable: true
+                steeringWheel:
+                    oneOf:
+                        - type: string
+                        - nullable: true
+                typePower:
+                    oneOf:
+                        - type: string
+                        - nullable: true
+                vin:
+                    oneOf:
+                        - type: string
+                        - nullable: true
         requestAutoApiCreateAuto:
             type: object
             required:
@@ -258,6 +370,12 @@ components:
             type: object
         requestAutoApiGetCars:
             type: object
+        requestAutoApiUpdateAutoInfo:
+            type: object
+            properties:
+                params:
+                    $ref: '#/components/schemas/models.UpdateCarInfo'
+            description: Обновляет переданные поля объявления. Пропущенные поля и null сохраняют текущие значения.
         responseAutoApiCreateAuto:
             type: object
             required:
@@ -286,3 +404,5 @@ components:
                         $ref: '#/components/schemas/models.Cars'
                     nullable: true
             description: Получение списка автомобилей
+        responseAutoApiUpdateAutoInfo:
+            type: object

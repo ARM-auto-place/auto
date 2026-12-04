@@ -47,3 +47,23 @@ type CarInfo struct {
 	IsFavorite    *bool           `json:"isFavorite"`
 	Status        CardStatus      `json:"cardStatus"`
 }
+
+// UpdateCarInfo contains the editable fields of a car listing.
+type UpdateCarInfo struct {
+	// @tg type=integer format=int32
+	BuildYear     *int16           `json:"buildYear,omitempty"`
+	Mark          *string          `json:"mark,omitempty"`
+	Model         *string          `json:"model,omitempty"`
+	Power         *int32           `json:"power,omitempty"`
+	TypePower     *string          `json:"typePower,omitempty"`
+	Owners        *int32           `json:"owners,omitempty"`
+	Condition     *string          `json:"condition,omitempty"`
+	SteeringWheel *string          `json:"steeringWheel,omitempty"`
+	Color         *string          `json:"color,omitempty"`
+	Descriptions  *string          `json:"descriptions,omitempty"`
+	Release       *bool            `json:"release,omitempty"`
+	Images        *json.RawMessage `json:"images,omitempty"`
+	VIN           *string          `json:"vin,omitempty"`
+	Kilometre     *uint64          `json:"kilometre,omitempty"`
+	Price         *uint64          `json:"price,omitempty"`
+}

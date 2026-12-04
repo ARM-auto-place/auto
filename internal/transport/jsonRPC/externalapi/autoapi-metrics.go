@@ -88,3 +88,26 @@ func (m metricsAutoApi) CreateAuto(ctx context.Context, userID uuid.UUID, params
 
 	return m.next.CreateAuto(ctx, userID, params)
 }
+
+func (m metricsAutoApi) UpdateAutoInfo(ctx context.Context, userID uuid.UUID, carID uuid.UUID, params publicModels.UpdateCarInfo) (err error) {
+
+	defer func(_begin time.Time) {
+		var (
+			success = true
+			errCode int
+		)
+		if err != nil {
+			success = false
+			errCode = v2.StatusInternalServerError
+			ec, ok := err.(withErrorCode)
+			if ok {
+				errCode = ec.Code()
+			}
+		}
+		RequestCount.WithLabelValues("autoApi", "updateAutoInfo", strconv.FormatBool(success), strconv.Itoa(errCode)).Add(1)
+		RequestCountAll.WithLabelValues("autoApi", "updateAutoInfo", strconv.FormatBool(success), strconv.Itoa(errCode)).Add(1)
+		RequestLatency.WithLabelValues("autoApi", "updateAutoInfo", strconv.FormatBool(success), strconv.Itoa(errCode)).Observe(time.Since(_begin).Seconds())
+	}(time.Now())
+
+	return m.next.UpdateAutoInfo(ctx, userID, carID, params)
+}
