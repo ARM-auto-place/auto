@@ -33,3 +33,7 @@ jobs:
     uses: ARM-auto-place/arm-auto-place/.github/workflows/docker-build.yml@master
     with:
       service-name: users
+    secrets:
+          username: ${{ github.actor }}
+          password: ${{ secrets.AMC_MBATIMEL }}
+
