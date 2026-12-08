@@ -33,4 +33,3 @@ jobs:
     uses: ARM-auto-place/arm-auto-place/.github/workflows/docker-build.yml@master
     with:
       service-name: users
-    secrets: inherit
