@@ -2,7 +2,6 @@ package errors
 
 import (
 	"errors"
-	"fmt"
 	"strings"
 )
 
@@ -26,9 +25,6 @@ func Wrap(err error, publicReason string) *Error {
 
 func (e *Error) Error() string {
 	var cause string
-	if e.Cause != nil && len(e.Cause) > 0 {
-		cause = fmt.Sprintf(". Causes: %v", e.Cause)
-	}
 	return e.ErrorText + cause
 }
 

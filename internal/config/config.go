@@ -68,7 +68,7 @@ type Config struct {
 	ReadTimeout          time.Duration `env:"READ_TIMEOUT" envDefault:"120s"`
 	WriteTimeout         time.Duration `env:"WRITE_TIMEOUT" envDefault:"30s"`
 	ShutdownTimeout      time.Duration `env:"SHUTDOWN_TIMEOUT" envDefault:"10s"`
-	AccessAddr           string        `env:"ACCESS_ADDRES`
+	AccessAddr           string        `env:"ACCESS_ADDRES"`
 	TickerInterval       string        `env:"TICKER_INTERVAL_MS" envDefault:"200ms"`
 	QueueMetricsInterval string        `env:"QUEUE_METRICS_INTERVAL" envDefault:"120s"`
 	WorkerCount          int           `env:"WORKER_COUNT" envDefault:"5"`
