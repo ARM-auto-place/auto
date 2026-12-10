@@ -4,6 +4,8 @@ go 1.26.0
 
 require (
 	github.com/ARM-auto-place/access v0.0.0
+	github.com/ARM-auto-place/libs v0.0.0-1
+	github.com/Scorpio69t/rustfs-go v1.0.6
 	github.com/caarlos0/env/v10 v10.0.0
 	github.com/gofiber/adaptor/v2 v2.2.1
 	github.com/gofiber/fiber/v2 v2.52.16
@@ -16,9 +18,6 @@ require (
 )
 
 require (
-	github.com/ARM-auto-place/libs v0.0.0-1 // indirect
-	github.com/ARM-auto-place/users v0.0.1 // indirect
-	github.com/Scorpio69t/rustfs-go v1.0.6 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
