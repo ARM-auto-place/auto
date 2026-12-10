@@ -164,7 +164,7 @@ func selectCarInfo(ctx context.Context, conn *pgxpool.Pool, carID uuid.UUID) (pu
 	}
 	return car, nil
 }
-func insertAutoCard(ctx context.Context, conn *pgxpool.Pool, userID uuid.UUID, params publicModels.CarInfo) (uuid.UUID, error) {
+func insertAutoCard(ctx context.Context, conn *pgxpool.Pool, userID uuid.UUID, params publicModels.CarInfo, images []string) (uuid.UUID, error) {
 	ctx, cancel := context.WithTimeout(ctx, defaultTimeout)
 	defer cancel()
 
