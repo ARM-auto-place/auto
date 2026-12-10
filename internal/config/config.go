@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/ARM-auto-place/auto/internal/metrics"
+	configLibs "github.com/ARM-auto-place/libs/pkg/config"
 	"github.com/caarlos0/env/v10"
 	"github.com/rs/zerolog"
 )
@@ -76,6 +77,11 @@ type Config struct {
 	Postgres             PostgresConfig
 	Redis                RedisConfig
 	SMTP                 SMTPConfig
+	PhotoKafka           configLibs.ProducerKafkaConfig `envPrefix:"PHOTO_"`
+	S3Enpoint            string                         `env:"PHOTO_S3_ENDPOINT_URL"`
+	S3Backet             string                         `env:"PHOTO_S3_BUCKET"`
+	S3AccessKey          string                         `env:"RUSTFS_ACCESS_KEY"`
+	S3SecretKey          string                         `env:"RUSTFS_SECRET_KEY"`
 }
 
 var (

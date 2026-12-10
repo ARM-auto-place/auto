@@ -13,6 +13,10 @@ import (
 	"github.com/ARM-auto-place/auto/internal/transport/jsonRPC/externalapi"
 	"github.com/ARM-auto-place/auto/internal/transport/jsonRPC/middlewares"
 	publicErrors "github.com/ARM-auto-place/auto/pkg/models/errors"
+	configLibs "github.com/ARM-auto-place/libs/pkg/config"
+	poll_worker "github.com/ARM-auto-place/libs/pkg/worker/poll_worker"
+	"github.com/Scorpio69t/rustfs-go"
+	"github.com/Scorpio69t/rustfs-go/pkg/credentials"
 	"github.com/gofiber/fiber/v2"
 	"github.com/rs/zerolog/log"
 	"github.com/valyala/fasthttp"
@@ -37,8 +41,28 @@ func main() {
 		cfg.AccessAddr,
 		accessClient.DecodeError(publicErrors.ErrorDecoder),
 	).InternalAPI()
+	hostName, err := configLibs.GetHostName()
+	if err != nil {
+		logger.Fatal().Err(err).Msg("could not get hostname")
+	}
+	kafkaConfig := configLibs.KafkaConfig{
+		ProducerConfig: cfg.PhotoKafka,
+		HostName:       hostName,
+		ClientName:     serviceName,
+	}
+	producer, err := poll_worker.NewKafkaProducer(&logger, kafkaConfig)
+	if err != nil {
+		logger.Fatal().Err(err).Msg("could not connect to kafka")
+	}
 
-	svc := autoApiService.NewPayAPIService(logger, storage)
+	S3client, err := rustfs.New(cfg.S3Enpoint, &rustfs.Options{
+		Credentials: credentials.NewStaticV4(cfg.S3AccessKey, cfg.S3SecretKey, ""),
+		Secure:      false,
+	})
+	if err != nil {
+		logger.Fatal().Err(err).Msg("could not connect to rustfs")
+	}
+	svc := autoApiService.NewPayAPIService(logger, storage, producer, cfg.PhotoKafka.Topic, S3client, cfg.S3Backet)
 	svc = middlewares.NewInternalMiddleware(svc, access)
 
 	app := externalapi.New(
