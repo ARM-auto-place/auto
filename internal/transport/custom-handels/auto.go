@@ -26,9 +26,8 @@ func GetCarInfo(ctx *fiber.Ctx, svc interfaces.AutoApi, userID uuid.UUID, carID 
 	})
 }
 func CreateAuto(ctx *fiber.Ctx, svc interfaces.AutoApi, userID uuid.UUID, params publicModels.CarInfo) error {
-	return HandelResponse(ctx, "get", "/v1/car/info", "GetCarInfo", authAPIServiceName, map[string]interface{}{
+	return HandelResponse(ctx, "post", "/v1/car", "CreateAuto", authAPIServiceName, map[string]interface{}{
 		"userID": userID,
-		"params": params,
 	}, func() (interface{}, error) {
 		return svc.CreateAuto(ctx.UserContext(), userID, params)
 	})

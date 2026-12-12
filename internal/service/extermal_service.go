@@ -42,10 +42,12 @@ func NewPayAPIService(
 	s3Backet string,
 ) externalapi.AutoApi {
 	return &authAPIService{
-		logger:   logger,
-		storage:  storage,
-		s3client: s3client,
-		s3Backet: s3Backet,
+		logger:             logger,
+		storage:            storage,
+		kafkaProducer:      kafkaProducer,
+		kafkaProducerTopic: kafkaProducerTopic,
+		s3client:           s3client,
+		s3Backet:           s3Backet,
 	}
 }
 func (a *authAPIService) GetCars(ctx context.Context, userID uuid.UUID) (cars []publicModels.Cars, err error) {
@@ -74,12 +76,14 @@ func (a *authAPIService) CreateAuto(ctx context.Context, userID uuid.UUID, param
 		return uuid.Nil, publicErrors.InternalServerError().WithWrapped(err, "could not save car images")
 	}
 	imageKeys := make([]string, len(images))
-	for _, i := range images {
-		imageKeys = append(imageKeys, i.Key)
+	for idx, image := range images {
+		imageKeys[idx] = image.Key
 		if err = a.sendMessagesToKafka(ctx, internalModels.KafkaProducerMessage{
-			Key:       i.Key,
-			ETag:      i.ETag,
-			VersionID: i.VersionID,
+			PhotoID:    image.PhotoID,
+			Bucket:     a.s3Backet,
+			Key:        image.Key,
+			SourceETag: image.ETag,
+			VersionID:  image.VersionID,
 		}); err != nil {
 			a.logger.Error().Err(err).Msg("failed send images in kafka")
 		}
@@ -109,10 +113,10 @@ func (a *authAPIService) sendMessagesToKafka(ctx context.Context, message intern
 	if err = a.kafkaProducer.Produce(
 		ctx,
 		a.kafkaProducerTopic,
-		nil,
+		[]byte(message.PhotoID),
 		data,
 	); err != nil {
-		return publicErrors.InternalServerError().WithWrapped(err, "failed to add subscription changes log data")
+		return publicErrors.InternalServerError().WithWrapped(err, "could not publish photo upload event")
 	}
 
 	return nil
@@ -193,7 +197,8 @@ func (a *authAPIService) uploadImage(
 		"image/webp": ".webp",
 	}[contentType]
 
-	key := fmt.Sprintf("images/%s%s", uuid.NewString(), ext)
+	photoID := uuid.NewString()
+	key := fmt.Sprintf("images/%s%s", photoID, ext)
 
 	// Загружаем в RustFS.
 	infoFile, err := a.upload(
@@ -207,6 +212,7 @@ func (a *authAPIService) uploadImage(
 	}
 
 	return internalModels.UploadedImage{
+		PhotoID:     photoID,
 		Key:         key,
 		ContentType: contentType,
 		Size:        int64(len(decoded)),

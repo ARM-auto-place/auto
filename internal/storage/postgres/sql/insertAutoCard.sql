@@ -1,5 +1,6 @@
 WITH new_car AS (
     INSERT INTO cars.car (
+        id,
         mark,
         model,
         build_year,
@@ -18,6 +19,7 @@ WITH new_car AS (
         kilometre
     )
     VALUES (
+        $2,
         $3,
         $4,
         $5,
