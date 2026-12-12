@@ -2,8 +2,8 @@ cloud.google.com/go v0.26.0/go.mod h1:aQUYkXzVsufM+DwF1aE+0xfcU+56JwCaLick0ClmMT
 cloud.google.com/go v0.34.0/go.mod h1:aQUYkXzVsufM+DwF1aE+0xfcU+56JwCaLick0ClmMTw=
 dario.cat/mergo v1.0.2 h1:85+piFYR1tMbRrLcDwR18y4UKJ3aH1Tbzi24VRW1TK8=
 dario.cat/mergo v1.0.2/go.mod h1:E/hbnu0NxMFBjpMIE34DRGLWqDy0g5FuKDhCb31ngxA=
-github.com/ARM-auto-place/access v0.0.0 h1:/8HSVb70NJao8YgYDKNwByCWdtjndRhNpzkaglqJ810=
-github.com/ARM-auto-place/access v0.0.0/go.mod h1:3EHLrKAW/i/GsBGGHtVAIJIBwzjmzNWPX1EZZsHGFxM=
+github.com/ARM-auto-place/access v0.0.1-1 h1:y9nDx3EB1qG39GL2KzOVjT9ev1wYQvN9Q+5zzHNbzt8=
+github.com/ARM-auto-place/access v0.0.1-1/go.mod h1:64pZg2mtspAAgFV9lBDAY+DiMaYqdxKr+ZJF0Cw4OvU=
 github.com/ARM-auto-place/access v0.0.1 h1:yycuYklRJ3naPbkmwi4Ea4MNpwnIsUNjgh0SVTthft0=
 github.com/ARM-auto-place/access v0.0.1/go.mod h1:3EHLrKAW/i/GsBGGHtVAIJIBwzjmzNWPX1EZZsHGFxM=
 github.com/ARM-auto-place/libs v0.0.0-1 h1:uoa0SUE2q74EiHDgrxtFnuhuP/Q6OF/yv7/L8wI3H+Q=

@@ -3,7 +3,7 @@ module github.com/ARM-auto-place/auto
 go 1.26.0
 
 require (
-	github.com/ARM-auto-place/access v0.0.1
+	github.com/ARM-auto-place/access v0.0.1-1
 	github.com/ARM-auto-place/libs v0.0.0-1
 	github.com/Scorpio69t/rustfs-go v1.0.6
 	github.com/caarlos0/env/v10 v10.0.0
