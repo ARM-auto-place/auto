@@ -17,6 +17,7 @@ import (
 	poll_worker "github.com/ARM-auto-place/libs/pkg/worker/poll_worker"
 	"github.com/Scorpio69t/rustfs-go"
 	"github.com/Scorpio69t/rustfs-go/pkg/credentials"
+	"github.com/Scorpio69t/rustfs-go/types"
 	"github.com/gofiber/fiber/v2"
 	"github.com/rs/zerolog/log"
 	"github.com/valyala/fasthttp"
@@ -55,9 +56,22 @@ func main() {
 		logger.Fatal().Err(err).Msg("could not connect to kafka")
 	}
 
+	var bucketLookup types.BucketLookupType
+	switch cfg.S3AddressingStyle {
+	case "", "auto":
+		bucketLookup = types.BucketLookupAuto
+	case "path":
+		bucketLookup = types.BucketLookupPath
+	case "virtual":
+		bucketLookup = types.BucketLookupDNS
+	default:
+		logger.Fatal().Str("addressingStyle", cfg.S3AddressingStyle).Msg("invalid S3 addressing style")
+	}
+
 	S3client, err := rustfs.New(cfg.S3Enpoint, &rustfs.Options{
-		Credentials: credentials.NewStaticV4(cfg.S3AccessKey, cfg.S3SecretKey, ""),
-		Secure:      false,
+		BucketLookup: bucketLookup,
+		Credentials:  credentials.NewStaticV4(cfg.S3AccessKey, cfg.S3SecretKey, ""),
+		Secure:       false,
 	})
 	if err != nil {
 		logger.Fatal().Err(err).Msg("could not connect to rustfs")

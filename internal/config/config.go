@@ -80,6 +80,7 @@ type Config struct {
 	PhotoKafka           configLibs.ProducerKafkaConfig `envPrefix:"PHOTO_"`
 	S3Enpoint            string                         `env:"PHOTO_S3_ENDPOINT_URL"`
 	S3Backet             string                         `env:"PHOTO_S3_BUCKET"`
+	S3AddressingStyle    string                         `env:"PHOTO_S3_ADDRESSING_STYLE"`
 	S3AccessKey          string                         `env:"RUSTFS_ACCESS_KEY"`
 	S3SecretKey          string                         `env:"RUSTFS_SECRET_KEY"`
 }
