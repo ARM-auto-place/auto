@@ -120,6 +120,16 @@ func Values() Config {
 	return *internalConfig()
 }
 
+func (cfg Config) PhotoKafkaProducerConfig() configLibs.ProducerKafkaConfig {
+	producer := cfg.PhotoKafka
+	switch producer.SecurityProtocol {
+	case "", configLibs.SecurityProtocolPlaintext, configLibs.SecurityProtocolSSL:
+		// libs enables SCRAM from the mechanism even on listeners without SASL.
+		producer.SASLMechanism = ""
+	}
+	return producer
+}
+
 func (cfg Config) Logger() zerolog.Logger {
 	level, err := zerolog.ParseLevel(cfg.LogLevel)
 	if err != nil || cfg.LogLevel == "" {

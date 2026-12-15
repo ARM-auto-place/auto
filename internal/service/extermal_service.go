@@ -78,14 +78,18 @@ func (a *authAPIService) CreateAuto(ctx context.Context, userID uuid.UUID, param
 	imageKeys := make([]string, len(images))
 	for idx, image := range images {
 		imageKeys[idx] = image.Key
-		if err = a.sendMessagesToKafka(ctx, internalModels.KafkaProducerMessage{
+		if err := a.sendMessagesToKafka(ctx, internalModels.KafkaProducerMessage{
 			PhotoID:    image.PhotoID,
 			Bucket:     a.s3Backet,
 			Key:        image.Key,
 			SourceETag: image.ETag,
 			VersionID:  image.VersionID,
 		}); err != nil {
-			a.logger.Error().Err(err).Msg("failed send images in kafka")
+			a.logger.Error().Err(err).
+				Str("topic", a.kafkaProducerTopic).
+				Str("photoID", image.PhotoID).
+				Str("objectKey", image.Key).
+				Msg("failed to publish photo upload event")
 		}
 	}
 	carID, err = a.storage.CreateAuto(ctx, userID, params, imageKeys)
@@ -107,7 +111,7 @@ func (a *authAPIService) UpdateAutoInfo(ctx context.Context, userID uuid.UUID, c
 func (a *authAPIService) sendMessagesToKafka(ctx context.Context, message internalModels.KafkaProducerMessage) error {
 	data, err := json.Marshal(message)
 	if err != nil {
-		return publicErrors.InternalServerError().WithWrapped(err, "could not marshal json")
+		return fmt.Errorf("marshal photo upload event: %w", err)
 	}
 
 	if err = a.kafkaProducer.Produce(
@@ -116,7 +120,7 @@ func (a *authAPIService) sendMessagesToKafka(ctx context.Context, message intern
 		[]byte(message.PhotoID),
 		data,
 	); err != nil {
-		return publicErrors.InternalServerError().WithWrapped(err, "could not publish photo upload event")
+		return fmt.Errorf("produce to Kafka: %w", err)
 	}
 
 	return nil

@@ -47,7 +47,7 @@ func main() {
 		logger.Fatal().Err(err).Msg("could not get hostname")
 	}
 	kafkaConfig := configLibs.KafkaConfig{
-		ProducerConfig: cfg.PhotoKafka,
+		ProducerConfig: cfg.PhotoKafkaProducerConfig(),
 		HostName:       hostName,
 		ClientName:     serviceName,
 	}

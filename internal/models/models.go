@@ -4,8 +4,8 @@ type KafkaProducerMessage struct {
 	PhotoID    string `json:"photo_id"`
 	Bucket     string `json:"bucket"`
 	Key        string `json:"key"`
-	SourceETag string `json:"etag,omitempty"`
-	VersionID  string `json:"versionId,omitempty"`
+	SourceETag string `json:"source_etag,omitempty"`
+	VersionID  string `json:"version_id,omitempty"`
 }
 type UploadedImage struct {
 	PhotoID     string `json:"photo_id"`
