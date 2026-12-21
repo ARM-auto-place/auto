@@ -134,9 +134,10 @@ func (e *Error) Unwrap() error {
 	return e.wrap
 }
 
-const publicTextPrefix = "auth.errors"
+const publicTextPrefix = "auto.errors"
 
 var (
+	DuplicateVIN          = func() *Error { return New("duplicate VIN", fasthttp.StatusConflict) }
 	AccessDeniedError     = func() *Error { return New("access denied", fasthttp.StatusForbidden) }
 	ForbiddenError        = func() *Error { return New("forbidden", fasthttp.StatusForbidden) }
 	MethodNotAllowedError = func() *Error { return New("method not allowed", fasthttp.StatusMethodNotAllowed) }

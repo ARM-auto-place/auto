@@ -9,6 +9,7 @@ import (
 	publicModels "github.com/ARM-auto-place/auto/pkg/models"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -129,13 +130,12 @@ func selectMyCars(ctx context.Context, conn *pgxpool.Pool, userID uuid.UUID) ([]
 	}
 	return res, nil
 }
-func selectCarInfo(ctx context.Context, conn *pgxpool.Pool, carID uuid.UUID) (publicModels.CarInfo, error) {
+func selectCarInfo(ctx context.Context, conn *pgxpool.Pool, userID, carID uuid.UUID) (publicModels.CarInfo, error) {
 	ctx, cancel := context.WithTimeout(ctx, defaultTimeout)
 	defer cancel()
 	var car publicModels.CarInfo
-	err := conn.QueryRow(ctx, sqlSelectCarInfo, carID).Scan(
+	err := conn.QueryRow(ctx, sqlSelectCarInfo, carID, userID).Scan(
 		&car.CarID,
-		&car.SellerID,
 		&car.Mark,
 		&car.Model,
 		&car.BuildYear,
@@ -155,15 +155,28 @@ func selectCarInfo(ctx context.Context, conn *pgxpool.Pool, carID uuid.UUID) (pu
 		&car.Price,
 		&car.SellerID,
 		&car.Status,
+		&car.IsUserCar,
+		&car.IsFavorite,
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return publicModels.CarInfo{}, fmt.Errorf("not found")
+			return publicModels.CarInfo{}, ErrCarNotFound
 		}
-		return publicModels.CarInfo{}, fmt.Errorf("GetUserByEmail: postgresql: %w", err)
+		return publicModels.CarInfo{}, fmt.Errorf("select car info: postgresql: %w", err)
 	}
 	return car, nil
 }
+
+var ErrDuplicateVIN = errors.New("duplicate VIN")
+
+func carWriteError(err error) error {
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23505" && pgErr.ConstraintName == "car_vin_key" {
+		return ErrDuplicateVIN
+	}
+	return err
+}
+
 func insertAutoCard(ctx context.Context, conn *pgxpool.Pool, userID uuid.UUID, params publicModels.CarInfo, images []string) (uuid.UUID, error) {
 	ctx, cancel := context.WithTimeout(ctx, defaultTimeout)
 	defer cancel()
@@ -200,7 +213,7 @@ func insertAutoCard(ctx context.Context, conn *pgxpool.Pool, userID uuid.UUID, p
 		params.Price,
 	).Scan(&carID)
 	if err != nil {
-		return uuid.Nil, fmt.Errorf("insert car: postgresql: %w", err)
+		return uuid.Nil, fmt.Errorf("insert car: postgresql: %w", carWriteError(err))
 	}
 	if err = tx.Commit(ctx); err != nil {
 		return uuid.Nil, fmt.Errorf("commit car insert: %w", err)
@@ -257,7 +270,7 @@ func updateAutoInfo(ctx context.Context, conn *pgxpool.Pool, userID uuid.UUID, c
 		params.Kilometre,
 	)
 	if err != nil {
-		return fmt.Errorf("update car: %w", err)
+		return fmt.Errorf("update car: %w", carWriteError(err))
 	}
 	if params.Price != nil {
 		if _, err := tx.Exec(ctx, sqlUpdateAutoPrice, ownedCarID, params.Price); err != nil {
@@ -284,7 +297,6 @@ func selectAllCarCards(ctx context.Context, t pgx.Tx) (cars []publicModels.CarIn
 		var car publicModels.CarInfo
 		err = rows.Scan(
 			&car.CarID,
-			&car.SellerID,
 			&car.Mark,
 			&car.Model,
 			&car.BuildYear,
@@ -334,10 +346,10 @@ func updateCardStatus(ctx context.Context, conn *pgxpool.Pool, carID uuid.UUID, 
 		status,
 	)
 	if err != nil {
-		return fmt.Errorf("insert car: postgresql: %w", err)
+		return fmt.Errorf("update car status: %w", err)
 	}
 	if err = tx.Commit(ctx); err != nil {
-		return fmt.Errorf("commit car insert: %w", err)
+		return fmt.Errorf("commit car status: %w", err)
 	}
 	return nil
 }

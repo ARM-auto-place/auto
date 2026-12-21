@@ -60,12 +60,13 @@ func (a *authAPIService) GetCars(ctx context.Context, userID uuid.UUID) (cars []
 }
 func (a *authAPIService) GetCarInfo(ctx context.Context, userID uuid.UUID, carID uuid.UUID) (car publicModels.CarInfo, err error) {
 	a.logger.Info().Msg("call get car info")
-	car, err = a.storage.GetCarInfo(ctx, carID)
+	car, err = a.storage.GetCarInfo(ctx, userID, carID)
+	if errors.Is(err, postgres.ErrCarNotFound) {
+		return publicModels.CarInfo{}, publicErrors.NotFound()
+	}
 	if err != nil {
 		return publicModels.CarInfo{}, err
 	}
-	// TODO: надо добавить поход в userClient чтобы получить данные о владельце
-	// IsUserCar   ,
 
 	return car, nil
 }
@@ -93,6 +94,9 @@ func (a *authAPIService) CreateAuto(ctx context.Context, userID uuid.UUID, param
 		}
 	}
 	carID, err = a.storage.CreateAuto(ctx, userID, params, imageKeys)
+	if errors.Is(err, postgres.ErrDuplicateVIN) {
+		return uuid.Nil, publicErrors.DuplicateVIN()
+	}
 	if err != nil {
 		return uuid.Nil, err
 	}
@@ -103,6 +107,9 @@ func (a *authAPIService) CreateAuto(ctx context.Context, userID uuid.UUID, param
 func (a *authAPIService) UpdateAutoInfo(ctx context.Context, userID uuid.UUID, carID uuid.UUID, params publicModels.UpdateCarInfo) error {
 	a.logger.Info().Msg("call update auto card")
 	err := a.storage.UpdateAutoInfo(ctx, userID, carID, params)
+	if errors.Is(err, postgres.ErrDuplicateVIN) {
+		return publicErrors.DuplicateVIN()
+	}
 	if errors.Is(err, postgres.ErrCarNotFound) {
 		return publicErrors.NotFound()
 	}

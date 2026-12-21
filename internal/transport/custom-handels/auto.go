@@ -11,7 +11,7 @@ import (
 const authAPIServiceName = "auto-api"
 
 func GetCars(ctx *fiber.Ctx, svc interfaces.AutoApi, userID uuid.UUID) error {
-	return HandelResponse(ctx, "get", "/v1/car/info", "GetCars", authAPIServiceName, map[string]interface{}{
+	return HandelResponse(ctx, "get", "/v1/cars", "GetCars", authAPIServiceName, map[string]interface{}{
 		"userID": userID,
 	}, func() (interface{}, error) {
 		return svc.GetCars(ctx.UserContext(), userID)

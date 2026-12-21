@@ -17,7 +17,7 @@ var ErrCarNotFound = errors.New("car not found")
 
 type AutoStorage interface {
 	GetCars(ctx context.Context) (cars []publicModels.Cars, err error)
-	GetCarInfo(ctx context.Context, carID uuid.UUID) (cars publicModels.CarInfo, err error)
+	GetCarInfo(ctx context.Context, userID, carID uuid.UUID) (cars publicModels.CarInfo, err error)
 	CreateAuto(ctx context.Context, userID uuid.UUID, params publicModels.CarInfo, images []string) (carID uuid.UUID, err error)
 	UpdateAutoInfo(ctx context.Context, userID uuid.UUID, carID uuid.UUID, params publicModels.UpdateCarInfo) error
 	GetListMyFavoriteCars(ctx context.Context, userID uuid.UUID) (cars []publicModels.Cars, err error)
@@ -49,9 +49,9 @@ func (s *storage) GetListMyCars(ctx context.Context, userID uuid.UUID) (cars []p
 	conn := s.connectManager.GetReplicaConn()
 	return selectMyCars(ctx, conn, userID)
 }
-func (s *storage) GetCarInfo(ctx context.Context, carID uuid.UUID) (car publicModels.CarInfo, err error) {
+func (s *storage) GetCarInfo(ctx context.Context, userID, carID uuid.UUID) (car publicModels.CarInfo, err error) {
 	conn := s.connectManager.GetReplicaConn()
-	return selectCarInfo(ctx, conn, carID)
+	return selectCarInfo(ctx, conn, userID, carID)
 }
 func (s *storage) CreateAuto(ctx context.Context, userID uuid.UUID, params publicModels.CarInfo, images []string) (carID uuid.UUID, err error) {
 	conn := s.connectManager.GetMasterConn()
